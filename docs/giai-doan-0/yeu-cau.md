@@ -84,7 +84,7 @@ POST /api/bookings
 
 ## Cấu trúc code
 
-Theo [kiến trúc code](../kien-truc.md): clean architecture gồm `domain`, `application`, `infrastructure`, `presentation`.
+Theo [kiến trúc code](../kien-truc.md): clean architecture gồm `domain`, `application` (`port/in`, `port/out`, `service`), `adapter` (`in`, `out`) và `config`.
 
 ## Hoàn thành khi
 
