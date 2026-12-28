@@ -13,7 +13,7 @@ Viết `book()` theo cách ngây thơ, trong một `@Transactional`:
 
 Ở bước này, **chưa dùng `@Version`** và chưa tạo unique index. Có thể thêm `Thread.sleep(100)` sau bước 2 để lỗi dễ xuất hiện.
 
-Dùng k6 cho 100 user ảo cùng đặt một ghế, rồi kiểm tra:
+Chạy lại [dữ liệu seed](README.md#dữ-liệu-seed), dùng k6 cho 100 user ảo cùng đặt một ghế, rồi kiểm tra:
 
 ```sql
 SELECT seat_id, count(*)
@@ -31,12 +31,17 @@ Mỗi cách làm trên một branch, reset dữ liệu trước khi đo.
 
 | Cách | Gợi ý |
 |---|---|
-| Pessimistic lock | `SELECT ... FOR UPDATE` |
-| Optimistic lock | `@Version`, đổi lỗi xung đột version thành 409 |
+| Pessimistic lock | `SELECT ... FOR UPDATE`, khoá [ngay ở lần đọc đầu tiên](ly-thuyet/05-jpa.md#bẫy-2-đọc-rồi-mới-khoá) |
+| Optimistic lock | `@Version`, đổi lỗi xung đột version thành 409, nhớ [gọi `flush()`](ly-thuyet/05-jpa.md#bẫy-1-trycatch-không-bắt-được-lỗi) |
 | Update có điều kiện | `UPDATE seats SET status='SOLD' WHERE id=? AND status='AVAILABLE'`, kiểm tra số dòng bị ảnh hưởng |
 | Unique index | Index trong tài liệu database, đổi lỗi vi phạm thành 409 |
+| `SERIALIZABLE` kèm chạy lại | `@Transactional(isolation = Isolation.SERIALIZABLE)`, giữ nguyên code ngây thơ, gặp lỗi SQLSTATE `40001` thì chạy lại, tối đa vài lần |
 
 Với mọi cách, một ghế thất bại thì cả đơn phải rollback.
+
+Riêng `SERIALIZABLE`: vòng lặp chạy lại phải nằm **ngoài** method `@Transactional`, ở một class khác, vì mỗi lần chạy lại cần một transaction mới. Lỗi `40001` có thể xuất hiện ở bất kỳ câu lệnh nào, kể cả lúc commit.
+
+**Câu hỏi:** bốn cách đầu bảo vệ đúng một dòng hoặc một ràng buộc, còn `SERIALIZABLE` bảo vệ cả transaction. Khi nào điều đó đáng với cái giá phải chạy lại?
 
 Cách dùng Redis lock làm ở giai đoạn Junior.
 
@@ -49,6 +54,9 @@ Cách dùng Redis lock làm ở giai đoạn Junior.
 | Optimistic | | | | |
 | Update có điều kiện | | | | |
 | Unique index | | | | |
+| `SERIALIZABLE` | | | | |
+
+Ứng dụng mặc định chỉ có 10 kết nối database, nên p95 ở đây gồm cả thời gian xếp hàng chờ kết nối. Bỏ mọi `Thread.sleep` trước khi đo.
 
 Ngoài việc bán trùng, kiểm tra thêm trạng thái ghế có khớp với đơn không. Truy vấn sau phải trả về rỗng:
 
@@ -76,14 +84,21 @@ Viết `cancel()` ngây thơ: đọc đơn, không kiểm tra trạng thái, đ�
 
 **Câu hỏi:** ghế 10 đang ở trạng thái nào? Sửa thế nào để đúng cả khi hai lệnh huỷ chạy đồng thời?
 
-### Bước 6: viết ADR
+### Bước 6: refactor và viết ADR
 
-Viết ADR đầu tiên: chọn cách chống bán trùng nào và vì sao.
+Gom các cách muốn giữ lại sau interface `SeatReservationStrategy`. `SERIALIZABLE` không nằm gọn trong interface này, vì mức cô lập được đặt ở ranh giới transaction.
+
+Viết ADR 003: chọn cách chống bán trùng nào và vì sao.
 
 ## Bài 2: Huỷ sự kiện khi đang có người đặt
 
 1. Trong `book()`, chèn `Thread.sleep(2000)` sau bước kiểm tra sự kiện đang `PUBLISHED`.
-2. Gửi request đặt ghế, trong lúc đó admin chuyển sự kiện sang `CANCELLED`.
+2. Gửi request đặt ghế, trong lúc đó chuyển sự kiện sang `CANCELLED`. Chưa có API admin thì chạy trong `make db-shell`:
+
+   ```sql
+   UPDATE events SET status = 'CANCELLED' WHERE id = 1;
+   ```
+
 3. Kiểm tra xem đơn có được tạo sau khi sự kiện đã huỷ không.
 
 **Câu hỏi:**
@@ -104,3 +119,25 @@ Viết ADR đầu tiên: chọn cách chống bán trùng nào và vì sao.
 
 - Truy vấn nào cải thiện nhiều nhất? Truy vấn nào gần như không đổi, vì sao?
 - Index làm chậm thao tác nào?
+
+## Bài 4: Đo tải API đọc
+
+Mục tiêu trong [yêu cầu](yeu-cau.md#yêu-cầu-phi-chức-năng): p95 dưới 200 ms ở 100 request/giây. Kết quả bài này là số nền để so sánh khi thêm cache ở giai đoạn 1.
+
+1. Dùng dữ liệu mẫu và index của Bài 3.
+2. Viết script k6 với executor `constant-arrival-rate`, 100 request/giây trong 2 phút, chọn sự kiện ngẫu nhiên. Đặt `thresholds` cho p95 để k6 tự báo đạt hay không.
+3. Đo riêng từng API. Chạy một lượt làm nóng trước, rồi mới lấy số.
+4. Tăng dần tải đến khi p95 vượt 200 ms.
+
+| API | p50 | p95 | Tỉ lệ lỗi | Tải tối đa còn đạt p95 |
+|---|---|---|---|---|
+| `GET /api/events` | | | | |
+| `GET /api/events/{id}` | | | | |
+| `GET /api/events/{id}/seats` | | | | |
+
+Ghi kèm cấu hình máy và commit đã đo. Giai đoạn 1 phải đo lại trong cùng điều kiện thì so sánh mới có nghĩa.
+
+**Câu hỏi:**
+
+- API nào chậm nhất, vì sao? Nghẽn ở database, ở connection pool hay ở việc tạo JSON?
+- Vì sao dùng số request mỗi giây cố định thay vì số user ảo cố định?

@@ -52,7 +52,9 @@ Không có index, database phải đọc cả bảng (**sequential scan**). Inde
 | `user_id = 1 ORDER BY created_at DESC` | Có, khỏi phải sắp xếp lại |
 | `created_at > ...` | Thường là không |
 
-**Partial index** chỉ đánh index một phần bảng, ví dụ chỉ sự kiện `PUBLISHED`.
+Từ PostgreSQL 18 (bản dự án dùng) có **skip scan**: thiếu điều kiện ở cột đầu vẫn có thể dùng index, nếu cột đầu có ít giá trị khác nhau. Database nhảy qua từng giá trị của cột đầu để tìm. Ví dụ `WHERE label = 'A1'` trên index `(event_id, label)` dùng được khi có 1.000 sự kiện, còn dòng cuối của bảng trên thì không, vì có quá nhiều user. Đừng đoán, hãy xem `EXPLAIN`.
+
+**Partial index** chỉ đánh index một phần bảng, ví dụ chỉ sự kiện `PUBLISHED`. Truy vấn phải có đúng điều kiện đó (`WHERE status = 'PUBLISHED'`) thì mới dùng được.
 
 **Cái giá:** mỗi lần thêm, sửa, xoá có thể phải cập nhật index, và index tốn dung lượng.
 
@@ -72,6 +74,15 @@ Nhìn vào: kiểu scan (`Seq Scan`, `Index Scan`, `Bitmap Heap Scan`), số dò
 ## Lỗi N+1
 
 Lấy 20 đơn bằng 1 truy vấn, rồi mỗi đơn lại truy vấn riêng để lấy ghế, thành 21 truy vấn. Rất hay gặp khi dùng JPA. Phát hiện bằng cách bật log SQL.
+
+Cách sửa: lấy luôn dữ liệu liên quan trong một truy vấn.
+
+```java
+@Query("select b from Booking b join fetch b.items where b.userId = :userId")
+List<Booking> findWithItems(Long userId);
+```
+
+`@EntityGraph(attributePaths = "items")` cho kết quả tương tự mà không phải viết `join fetch`. Khi kết hợp với phân trang, xem log SQL để chắc rằng việc giới hạn số dòng vẫn làm ở database.
 
 ## Tự kiểm tra
 

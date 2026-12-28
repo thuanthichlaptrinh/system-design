@@ -31,6 +31,15 @@ Giữa lúc đọc và lúc ghi, người khác có thể chen vào. Cách chố
 
 `synchronized` trong Java chỉ khoá được **trong một process**. Khi chạy nhiều instance, khoá này không còn tác dụng giữa các instance, nên thường phải dựa vào database.
 
+Kể cả khi chỉ có một instance, đoạn này vẫn bán trùng:
+
+```java
+@Transactional
+public synchronized void book(Long seatId) { }
+```
+
+`@Transactional` chạy ở proxy, bọc **bên ngoài** method. Khoá được nhả khi method kết thúc, rồi proxy mới commit. Trong khoảng giữa đó, thread khác vào được method và vẫn đọc thấy ghế trống.
+
 ## Deadlock
 
 A giữ khoá 1 và chờ khoá 2. B giữ khoá 2 và chờ khoá 1. Không ai đi tiếp được.
@@ -45,7 +54,7 @@ I/O là đọc ghi mạng, đĩa, database. Nó chậm hơn CPU rất nhiều.
 
 ## Connection pool
 
-Mở kết nối database tốn kém, nên ứng dụng giữ sẵn một số kết nối để dùng lại. Spring Boot mặc định dùng HikariCP với 10 kết nối. Hết kết nối thì request phải chờ, kể cả khi còn thread rảnh.
+Mở kết nối database tốn kém, nên ứng dụng giữ sẵn một số kết nối để dùng lại. Spring Boot mặc định dùng HikariCP với 10 kết nối. Hết kết nối thì request phải chờ, kể cả khi còn thread rảnh. Chờ quá 30 giây (mặc định) thì bị lỗi.
 
 ## Việc nặng CPU và việc nặng I/O
 
@@ -59,3 +68,4 @@ Mở kết nối database tốn kém, nên ứng dụng giữ sẵn một số k
 1. Vì sao hai thread cộng cùng một biến đếm có thể ra kết quả sai?
 2. 200 thread, 10 kết nối database, mỗi truy vấn mất 100 ms. Tối đa khoảng bao nhiêu truy vấn mỗi giây? (Đáp án: khoảng 100.)
 3. Làm sao tránh deadlock khi cần khoá nhiều thứ?
+4. Vì sao `synchronized` kết hợp với `@Transactional` vẫn bán trùng ghế?

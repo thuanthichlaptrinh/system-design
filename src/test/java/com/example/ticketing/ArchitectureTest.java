@@ -1,6 +1,5 @@
 package com.example.ticketing;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -17,11 +16,12 @@ import org.junit.jupiter.api.Test;
 class ArchitectureTest {
 
 	private static final String ROOT = "com.example.ticketing";
-	private static final String DOMAIN = ROOT + ".domain..";
-	private static final String APPLICATION = ROOT + ".application..";
-	private static final String ADAPTER = ROOT + ".adapter..";
-	private static final String ADAPTER_IN = ROOT + ".adapter.in..";
-	private static final String ADAPTER_OUT = ROOT + ".adapter.out..";
+	private static final String WEB = ROOT + ".web..";
+	private static final String SERVICE = ROOT + ".service..";
+	private static final String REPOSITORY = ROOT + ".repository..";
+	private static final String MODEL = ROOT + ".model..";
+	private static final String EXCEPTION = ROOT + ".exception..";
+	private static final String SECURITY = ROOT + ".security..";
 	private static final String CONFIG = ROOT + ".config..";
 
 	private final JavaClasses classes = new ClassFileImporter()
@@ -29,56 +29,50 @@ class ArchitectureTest {
 			.importPackages(ROOT);
 
 	@Test
-	void domainIsPlainJava() {
+	void webDoesNotTouchRepositories() {
 		noClasses()
-				.that().resideInAPackage(DOMAIN)
-				.should().dependOnClassesThat().resideInAnyPackage(
-						"org.springframework..", "jakarta..", "org.hibernate..",
-						APPLICATION, ADAPTER, CONFIG)
-				.allowEmptyShould(true)
-				.check(classes);
-	}
-
-	/** Chỉ cho phép @Service (stereotype) và @Transactional, xem ADR 001. */
-	@Test
-	void applicationOnlyUsesStereotypeAndTransactionFromSpring() {
-		noClasses()
-				.that().resideInAPackage(APPLICATION)
-				.should().dependOnClassesThat().resideInAnyPackage(
-						"org.springframework..", "jakarta..", "org.hibernate..", ADAPTER, CONFIG)
-				.andShould().dependOnClassesThat().resideOutsideOfPackages(
-						"java..", DOMAIN, APPLICATION,
-						"org.springframework.stereotype..", "org.springframework.transaction.annotation..")
+				.that().resideInAPackage(WEB)
+				.should().dependOnClassesThat().resideInAnyPackage(REPOSITORY, CONFIG)
 				.allowEmptyShould(true)
 				.check(classes);
 	}
 
 	@Test
-	void incomingAdaptersUseOnlyInputPorts() {
+	void servicesDoNotKnowAboutHttp() {
 		noClasses()
-				.that().resideInAPackage(ADAPTER_IN)
+				.that().resideInAPackage(SERVICE)
 				.should().dependOnClassesThat().resideInAnyPackage(
-						ROOT + ".application.service..", ROOT + ".application.port.out..", ADAPTER_OUT)
+						WEB, CONFIG, "org.springframework.web..", "org.springframework.http..", "jakarta.servlet..")
 				.allowEmptyShould(true)
 				.check(classes);
 	}
 
 	@Test
-	void outgoingAdaptersDoNotCallUseCases() {
+	void repositoriesDoNotCallUpperLayers() {
 		noClasses()
-				.that().resideInAPackage(ADAPTER_OUT)
-				.should().dependOnClassesThat().resideInAnyPackage(
-						ROOT + ".application.service..", ROOT + ".application.port.in..", ADAPTER_IN)
+				.that().resideInAPackage(REPOSITORY)
+				.should().dependOnClassesThat().resideInAnyPackage(WEB, SERVICE, SECURITY, CONFIG)
 				.allowEmptyShould(true)
 				.check(classes);
 	}
 
+	/** Model là entity JPA nên được dùng jakarta.persistence, nhưng không dùng Spring. */
 	@Test
-	void portsAreInterfacesOrRecords() {
-		classes()
-				.that().resideInAnyPackage(ROOT + ".application.port..")
-				.and().areTopLevelClasses()
-				.should().beInterfaces().orShould().beRecords()
+	void modelAndExceptionsDoNotDependOnOtherLayers() {
+		noClasses()
+				.that().resideInAnyPackage(MODEL, EXCEPTION)
+				.should().dependOnClassesThat().resideInAnyPackage(
+						WEB, SERVICE, REPOSITORY, SECURITY, CONFIG, "org.springframework..")
+				.allowEmptyShould(true)
+				.check(classes);
+	}
+
+	/** Ranh giới transaction nằm ở service, xem ADR 001. */
+	@Test
+	void onlyServicesDeclareTransactions() {
+		noClasses()
+				.that().resideInAnyPackage(WEB, REPOSITORY)
+				.should().dependOnClassesThat().resideInAPackage("org.springframework.transaction.annotation..")
 				.allowEmptyShould(true)
 				.check(classes);
 	}

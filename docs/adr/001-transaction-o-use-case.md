@@ -1,5 +1,7 @@
 # 001. Đặt ranh giới transaction ở use case bằng `@Transactional`
 
+> **Trạng thái:** còn hiệu lực. [ADR 002](002-kien-truc-phan-tang.md) đã bỏ tầng `application` và `adapter`: đọc "use case" là method của service, và quy định chỉ được dùng hai thứ của Spring không còn áp dụng.
+
 ## Bối cảnh
 
 Clean architecture muốn tầng `application` không phụ thuộc framework. Nhưng ranh giới transaction là quyết định của use case: đặt ghế, kiểm tra sự kiện còn `PUBLISHED` và tạo đơn phải nằm trong cùng một transaction (quy tắc 5 và 12, Bài 1 và Bài 2).

@@ -79,16 +79,18 @@ POST /api/bookings
 - Hai request đăng ký cùng một email đồng thời: đúng 1 thành công, 1 nhận 409, không có lỗi 500.
 - A đặt `[10, 11]` và B đặt `[11, 12]` đồng thời: đúng 1 đơn thành công, ghế chỉ thuộc đơn thua vẫn `AVAILABLE`.
 - A huỷ đơn có ghế 10 trong lúc B đặt ghế 10: B thành công hoặc nhận 409, trạng thái ghế luôn khớp với đơn.
-- API đọc: p95 dưới 200 ms ở 100 request/giây với dữ liệu mẫu.
+- API đọc: p95 dưới 200 ms ở 100 request/giây với dữ liệu mẫu. Đo ở [Bài 4](bai-thuc-hanh.md#bài-4-đo-tải-api-đọc).
 - Mật khẩu lưu bằng BCrypt. Không log mật khẩu hay token.
 
 ## Cấu trúc code
 
-Theo [kiến trúc code](../kien-truc.md): clean architecture gồm `domain`, `application` (`port/in`, `port/out`, `service`), `adapter` (`in`, `out`) và `config`.
+Theo [kiến trúc code](../kien-truc.md): phân tầng `web`, `service`, `repository`, `model`.
 
 ## Hoàn thành khi
 
 - [ ] Các API trên chạy được với PostgreSQL qua Docker Compose
 - [ ] Schema được quản lý bằng Flyway
 - [ ] Có test cho các quy tắc đặt và huỷ ghế, gồm cả các trường hợp đồng thời ở trên
-- [ ] Làm xong [bài thực hành](bai-thuc-hanh.md)
+- [ ] CI chạy `make test` mỗi lần push
+- [ ] Không còn header `X-User-Id` tạm trong code
+- [ ] Làm xong [bài thực hành](bai-thuc-hanh.md), có số đo nền của API đọc để so sánh ở giai đoạn 1

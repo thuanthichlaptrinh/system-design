@@ -27,11 +27,12 @@ system-design/
 ├── compose.yml
 ├── Makefile
 ├── pom.xml
-├── load-test/               # script k6 (tạo khi làm Bài 1)
+├── load-test/               # script k6 và dữ liệu seed (tạo khi làm Bài 1)
 └── docs/
     ├── lo-trinh.md          # toàn bộ 4 giai đoạn
     ├── kien-truc.md         # cách tổ chức code
     ├── giai-doan-0/         # hướng dẫn, lý thuyết, yêu cầu, database, bài thực hành
+    ├── thiet-ke/            # bài thiết kế trên giấy (tạo từ giai đoạn 1)
     └── adr/                 # ghi lại quyết định
 ```
 

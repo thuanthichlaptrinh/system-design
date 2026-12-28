@@ -29,7 +29,11 @@ Giai đoạn 0 chỉ có chừng này. Các giai đoạn sau thêm cache, load b
 | Scale dọc | Dùng máy mạnh hơn | Tăng RAM, CPU |
 | Scale ngang | Thêm máy | Chạy 3 instance ứng dụng |
 
-Vì sao dùng p95 thay vì trung bình: 99 request mất 10 ms và 1 request mất 5 giây cho trung bình khoảng 60 ms, trông ổn nhưng có người phải chờ 5 giây.
+Vì sao dùng p95 thay vì trung bình: 94 request mất 10 ms và 6 request mất 1 giây cho trung bình khoảng 70 ms, trông ổn. Nhưng p95 là 1 giây, cho thấy có một nhóm người dùng phải chờ lâu.
+
+p95 cũng có điểm mù: nếu chỉ 1 trong 100 request bị chậm thì p95 vẫn đẹp. Vì vậy người ta thường xem thêm p99 và giá trị lớn nhất.
+
+"Consistency" ở bảng trên nói về dữ liệu khớp nhau giữa các nơi. Chữ C trong ACID ở [bài transaction](04-transaction.md#acid) là chuyện khác: ràng buộc của database luôn được giữ.
 
 ## Không có đáp án đúng, chỉ có đánh đổi
 

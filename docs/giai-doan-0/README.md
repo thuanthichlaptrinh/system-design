@@ -1,26 +1,60 @@
 # Giai đoạn 0: làm từ đâu
 
-Làm lần lượt từ trên xuống. Mỗi bước: đọc, tự trả lời phần "Tự kiểm tra" (nếu có), rồi làm.
+Làm lần lượt từ trên xuống. Mỗi bước: đọc, tự trả lời phần "Tự kiểm tra" (nếu có), so với [đáp án](dap-an.md), rồi làm.
+
+Đặt ghế được làm trước đăng nhập, để gặp bài toán bán trùng ghế càng sớm càng tốt.
 
 | Bước | Đọc | Làm | Xong khi |
 |---|---|---|---|
-| 1 | [System design là gì](ly-thuyet/01-system-design-la-gi.md), [lộ trình](../lo-trinh.md) | Cài JDK 21 | `java -version` hiện 21 |
-| 2 | [Yêu cầu](yeu-cau.md) | Đọc [kiến trúc](../kien-truc.md) và source trong `src/` | Project build được |
-| 3 | [Database và index](ly-thuyet/03-database-va-index.md), [thiết kế database](database.md) | Đọc `compose.yml` và migration đầu tiên | Ứng dụng khởi động, database có đủ 5 bảng |
-| 4 | [Mạng và HTTP](ly-thuyet/02-mang-va-http.md), [API và bảo mật](ly-thuyet/04-api-va-bao-mat.md), [SOLID](ly-thuyet/07-solid.md), [design pattern](ly-thuyet/08-design-pattern.md) (đến hết phần DTO) | Đăng ký, đăng nhập, seed ADMIN | Gọi API kèm JWT được, sai quyền bị từ chối |
-| 5 | [Yêu cầu](yeu-cau.md) | API sự kiện và ghế | Admin tạo và mở bán được, khách xem được |
-| 6 | [Concurrency và I/O](ly-thuyet/05-concurrency-va-io.md), [Transaction](ly-thuyet/06-transaction.md), [Proxy và Strategy](ly-thuyet/08-design-pattern.md#proxy) | Đặt ghế theo cách ngây thơ, đúng như Bài 1 bước 1 | Một người đặt được ghế |
-| 7 | [Bài thực hành](bai-thuc-hanh.md), Bài 1 | Cài k6, tạo lỗi, thử từng cách sửa, viết ADR | Có bảng kết quả và một ADR |
-| 8 | Bài 1 bước 5, Bài 2 | Huỷ đơn, huỷ sự kiện | Các test đồng thời đều qua |
-| 9 | Bài 3 | Đo index | Giải thích được kết quả đo |
+| 1 | [System design là gì](ly-thuyet/01-system-design-la-gi.md), [lộ trình](../lo-trinh.md) | Cài JDK 21 cho IDE | `java -version` hiện 21 |
+| 2 | [Yêu cầu](yeu-cau.md), [kiến trúc](../kien-truc.md) | Chạy `make init`, `make test`. Thêm CI chạy `make test` | Ứng dụng khởi động, CI báo xanh |
+| 3 | [Database và index](ly-thuyet/02-database-va-index.md), [thiết kế database](database.md) | Đọc `compose.yml` và migration đầu tiên. Viết script seed | Database có đủ 5 bảng và dữ liệu seed |
+| 4 | [Concurrency và I/O](ly-thuyet/03-concurrency-va-io.md), [Transaction](ly-thuyet/04-transaction.md), [JPA](ly-thuyet/05-jpa.md), [design pattern](ly-thuyet/06-design-pattern.md) (đến hết phần Proxy) | API đặt ghế theo cách ngây thơ, đúng như Bài 1 bước 1, dùng [người dùng tạm](#người-dùng-tạm) | Một người đặt được ghế |
+| 5 | [Bài thực hành](bai-thuc-hanh.md), [SOLID](ly-thuyet/07-solid.md), [Strategy](ly-thuyet/06-design-pattern.md#strategy) | Bài 1 bước 1–4: cài k6, tạo lỗi, thử từng cách sửa | Có bảng kết quả |
+| 6 | Bài 1 bước 5–6, Bài 2 | Huỷ đơn, huỷ sự kiện (đổi trạng thái bằng SQL), viết ADR | Các test đồng thời đều qua, có một ADR |
+| 7 | [Mạng và HTTP](ly-thuyet/08-mang-va-http.md), [API và bảo mật](ly-thuyet/09-api-va-bao-mat.md) | Đăng ký, đăng nhập, seed ADMIN. Bỏ người dùng tạm | Gọi API kèm JWT được, sai quyền bị từ chối |
+| 8 | [Yêu cầu](yeu-cau.md) | API sự kiện và ghế, danh sách đơn của tôi | Admin tạo, mở bán và huỷ được; khách xem được; test của Bài 2 qua khi huỷ bằng API |
+| 9 | Bài 3, Bài 4 | Đo index, đo tải API đọc | Giải thích được kết quả đo, có số nền cho giai đoạn 1 |
 
 Cuối cùng, đối chiếu với [tiêu chí hoàn thành](yeu-cau.md#hoàn-thành-khi).
 
+## Lịch gợi ý
+
+| Tuần | Bước |
+|---|---|
+| 1 | 1–4, và tạo được lỗi bán trùng (Bài 1 bước 1) |
+| 2 | 5, trừ phần deadlock |
+| 3 | Deadlock (Bài 1 bước 4) và bước 6 |
+| 4–5 | 7 |
+| 6–7 | 8 |
+| 8 | 9 và đối chiếu tiêu chí |
+
+Chậm hơn lịch thì cứ làm tiếp theo thứ tự, đừng bỏ bước 5 và 6.
+
+## Dữ liệu seed
+
+Viết `load-test/seed.sql`: xoá dữ liệu cũ, tạo 100 user, 1 sự kiện `PUBLISHED` diễn ra trong tương lai và vài chục ghế. Chạy lại file này trước mỗi lần đo:
+
+```bash
+docker compose exec -T ticketing-postgres psql -U ticketing -d ticketing < load-test/seed.sql
+```
+
+Trước bước 7 chưa có đăng nhập, nên `password_hash` để một chuỗi bất kỳ. Dùng `TRUNCATE ... RESTART IDENTITY CASCADE` để id luôn bắt đầu từ 1.
+
+## Người dùng tạm
+
+Từ bước 4 đến bước 6, client gửi id người dùng qua header `X-User-Id`. Ai cũng giả được người khác, nên cách này **chỉ dùng trên máy cá nhân và phải xoá ở bước 7**.
+
+- Chỉ đọc header ở một chỗ duy nhất. Service nhận `userId` làm tham số, nên khi chuyển sang JWT không phải sửa service.
+- Spring Security mặc định chặn mọi request, nên cần một `SecurityFilterChain` tạm cho phép tất cả và tắt CSRF. Không tắt CSRF thì request POST bị 403, lý do ở [phần CSRF](ly-thuyet/09-api-va-bao-mat.md#csrf).
+
 ## Lưu ý
 
-- Khung dự án, `compose.yml` và migration `V1__init.sql` đã có sẵn. Ở bước 2 và 3, đọc để hiểu thay vì tạo mới. Chạy bằng `make init`.
+- Khung dự án, `compose.yml` và migration `V1__init.sql` đã có sẵn. Ở bước 2 và 3, đọc để hiểu thay vì tạo mới.
+- Chạy dự án chỉ cần Docker. JDK 21 để IDE hiểu code.
 - Ứng dụng chạy ở cổng 8081, PostgreSQL ở cổng 5433.
 - Ở bước 3, **chưa tạo** unique index và ba index truy vấn. Chúng dành cho Bài 1 và 3.
-- Spring Security mặc định chặn mọi request. Gặp 401 trước bước 4 là bình thường. Khi tự viết cấu hình bảo mật, nhớ cho phép `/actuator/health`.
+- Khi viết cấu hình bảo mật ở bước 7, nhớ cho phép `/actuator/health`.
+- Sau bước 7, script k6 phải đăng nhập trước để lấy JWT.
 - SOLID và design pattern: viết cho chạy đúng, có test, rồi mới refactor.
 - Java cơ bản (OOP, collections, exception) không nằm trong bộ lý thuyết này.

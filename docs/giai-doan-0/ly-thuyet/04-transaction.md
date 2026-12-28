@@ -39,17 +39,43 @@ Trong Spring, `@Transactional` mở transaction khi vào phương thức và com
 
 | Mức | Cách hoạt động |
 |---|---|
-| Read Committed (mặc định) | Mỗi câu lệnh thấy dữ liệu đã commit tại lúc câu lệnh đó bắt đầu |
+| Read Committed (mặc định) | Mỗi câu lệnh thấy dữ liệu đã commit tại lúc câu lệnh đó bắt đầu. Riêng `UPDATE` phải chờ khoá thì đọc lại, xem bên dưới |
 | Repeatable Read | Cả transaction nhìn một ảnh chụp dữ liệu; ghi đè lên dòng người khác vừa sửa thì bị lỗi |
 | Serializable | Kết quả như thể các transaction chạy lần lượt; có xung đột thì một bên bị lỗi |
+
+Mỗi mức còn để xảy ra hiện tượng nào:
+
+| | Dirty read | Non-repeatable read | Phantom read | Lost update | Write skew |
+|---|---|---|---|---|---|
+| Read Committed | Không | Có | Có | Có | Có |
+| Repeatable Read | Không | Không | Không | Không, bên ghi sau bị lỗi | Có |
+| Serializable | Không | Không | Không | Không, bên ghi sau bị lỗi | Không, một bên bị lỗi |
+
+Đây là cách PostgreSQL làm. Database khác có thể khác, ví dụ chuẩn SQL cho phép phantom read ở Repeatable Read.
 
 Ở hai mức sau, ứng dụng phải sẵn sàng **chạy lại** transaction bị lỗi. PostgreSQL chấp nhận `READ UNCOMMITTED` nhưng xử lý như Read Committed.
 
 Mức cao hơn an toàn hơn, đổi lại nhiều lỗi phải chạy lại hơn.
 
+### Khi `UPDATE` phải chờ ở Read Committed
+
+Hai người cùng chạy câu này cho ghế 10:
+
+```sql
+UPDATE seats SET status = 'SOLD' WHERE id = 10 AND status = 'AVAILABLE';
+```
+
+1. A cập nhật trước, chưa commit. B gặp dòng đang bị khoá nên chờ.
+2. A commit.
+3. B **đọc lại bản mới nhất của dòng đó và kiểm tra lại `WHERE`**. Ghế đã `SOLD`, không còn khớp, nên B cập nhật 0 dòng.
+
+Đây là lý do "update có điều kiện" ở Bài 1 an toàn mà không cần khoá trước. Còn nếu ứng dụng `SELECT` ra, kiểm tra trong Java rồi mới `UPDATE ... WHERE id = 10`, thì điều kiện không nằm trong câu lệnh, database không có gì để kiểm tra lại.
+
+Ở Repeatable Read, bước 3 không đọc lại mà báo lỗi `40001`.
+
 ## MVCC
 
-PostgreSQL giữ nhiều phiên bản của một dòng. Vì vậy người đọc thường không chặn người ghi và ngược lại. Hệ quả: **đọc được một giá trị không có nghĩa là giá trị đó còn đúng khi bạn ghi.** `SELECT` bình thường không khoá gì cả.
+PostgreSQL giữ nhiều phiên bản của một dòng. Vì vậy người đọc thường không chặn người ghi và ngược lại. Hệ quả: **đọc được một giá trị không có nghĩa là giá trị đó còn đúng khi bạn ghi.** `SELECT` bình thường không khoá dòng nào.
 
 ## Lock
 
@@ -62,7 +88,7 @@ Hai người ghi cùng một dòng thì người sau phải chờ người trư�
 
 Khoá được giữ đến hết transaction. Transaction càng dài, người khác chờ càng lâu.
 
-Khi hai transaction chờ khoá của nhau (deadlock), PostgreSQL phát hiện và huỷ một bên.
+Khi hai transaction chờ khoá của nhau (deadlock), PostgreSQL phát hiện và huỷ một bên bằng lỗi `40P01`. Bên bị huỷ có thể chạy lại, nhưng tốt hơn là tránh từ đầu bằng cách luôn khoá theo cùng một thứ tự.
 
 ## Ba hướng chống tranh chấp
 
@@ -92,7 +118,7 @@ INSERT INTO demo VALUES (1, 10);
 1. A: `BEGIN; UPDATE demo SET qty = 5 WHERE id = 1;`
 2. B: `SELECT qty FROM demo WHERE id = 1;` Thấy số mấy?
 3. B: `UPDATE demo SET qty = qty - 1 WHERE id = 1;` Chuyện gì xảy ra?
-4. A: `COMMIT;` Rồi xem lại ở B.
+4. A: `COMMIT;` Rồi xem lại ở B. Trước khi xem, đoán thử: 9 hay 4?
 
 Xong thì `DROP TABLE demo;`.
 
