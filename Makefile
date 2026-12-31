@@ -3,12 +3,13 @@ APP := ticketing-app
 export HOST_UID ?= $(shell id -u)
 MVN := mvn -B -Duser.home=/var/maven
 
-.PHONY: help init up up-build down reset restart test logs shell db-shell image
+.PHONY: help init up up-build up-bench down reset restart test logs shell db-shell image
 
 help:
 	@echo "make init      - Build va khoi dong lan dau"
 	@echo "make up        - Khoi dong"
 	@echo "make up-build  - Khoi dong va build lai image"
+	@echo "make up-bench  - Chay ban toi uu de do tai, xong thi make up"
 	@echo "make restart   - Khoi dong lai app sau khi sua code"
 	@echo "make down      - Dung"
 	@echo "make reset     - Dung va XOA toan bo du lieu"
@@ -25,6 +26,9 @@ up:
 
 up-build:
 	$(DC) up --build -d
+
+up-bench:
+	$(DC) -f compose.yml -f compose.bench.yml up --build -d
 
 down:
 	$(DC) down

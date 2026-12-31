@@ -48,6 +48,17 @@ WHERE id = 1 AND token <= :token;
 
 Fencing chỉ có tác dụng khi nơi nhận kiểm tra token. Gọi một API bên ngoài không hỗ trợ thì phải dựa vào idempotency key.
 
+### Thí nghiệm
+
+Tắt hẳn leader chỉ thử được phần dễ. Phần khó là leader **tỉnh dậy**:
+
+1. Thêm vài giây `Thread.sleep` vào job, giữa lúc đọc lease và lúc ghi kết quả.
+2. Khi leader đang ở đoạn đó, chạy `docker pause` lên nó, lâu hơn hạn lease (15 giây).
+3. Chờ instance khác nhận việc với token mới và ghi xong.
+4. `docker unpause`. Leader cũ chạy tiếp đúng câu ghi đang dở.
+
+Câu ghi đó phải trả về 0 dòng. Bỏ điều kiện `token <= :token` rồi làm lại để thấy dữ liệu bị ghi đè.
+
 ## Đồng thuận
 
 Nếu bản thân nơi giữ lease chỉ có một máy, nó chết thì không bầu được ai. etcd, ZooKeeper dùng thuật toán đồng thuận (Raft, Zab): một quyết định chỉ có hiệu lực khi **đa số** đồng ý.

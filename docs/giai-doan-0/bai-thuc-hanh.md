@@ -49,16 +49,23 @@ Cách dùng Redis lock làm ở giai đoạn Junior.
 
 ### Bước 3: ghi kết quả
 
-| Cách | Số đơn thành công | p95 | Số lỗi 500 | Nhận xét |
-|---|---|---|---|---|
-| Ngây thơ | | | | |
-| Pessimistic | | | | |
-| Optimistic | | | | |
-| Update có điều kiện | | | | |
-| Unique index | | | | |
-| `SERIALIZABLE` | | | | |
+Bỏ mọi `Thread.sleep`, chạy ứng dụng bằng `make up-bench`, rồi đo hai kịch bản:
 
-Ứng dụng mặc định chỉ có 10 kết nối database, nên p95 ở đây gồm cả thời gian xếp hàng chờ kết nối. Bỏ mọi `Thread.sleep` trước khi đo.
+- **A, tranh chấp nặng:** 100 user ảo cùng đặt một ghế. Trả lời câu "có đúng không". 99 request là thua, nên p95 ở đây chủ yếu là tốc độ trả 409.
+- **B, tranh chấp nhẹ:** seed với `-v seats=200000`, 100 user ảo đặt liên tục trong 20 giây, mỗi lượt một ghế ngẫu nhiên. Trả lời câu "có nhanh không".
+
+| Cách | A: số đơn thành công | A: p95 | A: số lỗi 500 | B: đơn thành công mỗi giây | B: p95 | B: tỉ lệ 409 | Nhận xét |
+|---|---|---|---|---|---|---|---|
+| Ngây thơ | | | | | | | |
+| Pessimistic | | | | | | | |
+| Optimistic | | | | | | | |
+| Update có điều kiện | | | | | | | |
+| Unique index | | | | | | | |
+| `SERIALIZABLE` | | | | | | | |
+
+Ở kịch bản B, chạy một lượt làm nóng rồi seed lại trước khi lấy số. Tỉ lệ 409 vượt khoảng 15% nghĩa là ghế sắp hết, bạn lại đang đo tốc độ trả 409: tăng số ghế hoặc rút ngắn thời gian. Các cách ra kết quả gần bằng nhau cũng là một kết luận, khi đó chọn cách đơn giản nhất.
+
+Ứng dụng mặc định chỉ có 10 kết nối database, nên p95 ở cả hai kịch bản gồm cả thời gian xếp hàng chờ kết nối.
 
 Ngoài việc bán trùng, kiểm tra thêm trạng thái ghế có khớp với đơn không. Truy vấn sau phải trả về rỗng:
 
@@ -90,7 +97,7 @@ Viết `cancel()` ngây thơ: đọc đơn, không kiểm tra trạng thái, đ�
 
 Gom các cách muốn giữ lại sau interface `SeatReservationStrategy`. `SERIALIZABLE` không nằm gọn trong interface này, vì mức cô lập được đặt ở ranh giới transaction.
 
-Viết ADR 003: chọn cách chống bán trùng nào và vì sao.
+Viết ADR 003: chọn cách chống bán trùng nào và vì sao, dựa vào số đo của cả hai kịch bản.
 
 ## Bài 2: Huỷ sự kiện khi đang có người đặt
 
@@ -126,7 +133,7 @@ Viết ADR 003: chọn cách chống bán trùng nào và vì sao.
 
 Mục tiêu trong [yêu cầu](yeu-cau.md#yêu-cầu-phi-chức-năng): p95 dưới 200 ms ở 100 request/giây. Kết quả bài này là số nền để so sánh khi thêm cache ở giai đoạn 1.
 
-1. Dùng dữ liệu mẫu và index của Bài 3.
+1. Dùng dữ liệu mẫu và index của Bài 3. Chạy ứng dụng bằng `make up-bench`.
 2. Viết script k6 với executor `constant-arrival-rate`, 100 request/giây trong 2 phút, chọn sự kiện ngẫu nhiên. Đặt `thresholds` cho p95 để k6 tự báo đạt hay không.
 3. Đo riêng từng API. Chạy một lượt làm nóng trước, rồi mới lấy số.
 4. Tăng dần tải đến khi p95 vượt 200 ms.
@@ -137,7 +144,7 @@ Mục tiêu trong [yêu cầu](yeu-cau.md#yêu-cầu-phi-chức-năng): p95 dư�
 | `GET /api/events/{id}` | | | | |
 | `GET /api/events/{id}/seats` | | | | |
 
-Ghi kèm cấu hình máy và commit đã đo. Giai đoạn 1 phải đo lại trong cùng điều kiện thì so sánh mới có nghĩa.
+Ghi kèm cấu hình máy, số CPU cấp cho container và commit đã đo. Giai đoạn 1 phải đo lại trong cùng điều kiện thì so sánh mới có nghĩa.
 
 **Câu hỏi:**
 

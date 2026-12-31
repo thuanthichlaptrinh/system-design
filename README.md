@@ -4,7 +4,7 @@ Một dự án duy nhất, nâng cấp dần qua các giai đoạn.
 
 **Mới vào? Mở [hướng dẫn giai đoạn 0](docs/giai-doan-0/README.md) và làm từ bước 1.**
 
-**Stack:** Java 21, Spring Boot 4, PostgreSQL, Docker Compose, k6. Redis và Kafka thêm ở các giai đoạn sau.
+**Stack:** Java 21, Spring Boot 4, PostgreSQL, Docker Compose, k6. Redis và message broker (RabbitMQ hoặc Kafka) thêm ở các giai đoạn sau.
 
 ## Chạy dự án
 

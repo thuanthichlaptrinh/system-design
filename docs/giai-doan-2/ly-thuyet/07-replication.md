@@ -58,6 +58,14 @@ Máy chính chết, đưa một bản sao lên thay. Các chỗ dễ sai:
 - **Mất dữ liệu** chưa kịp sao chép.
 - **Ứng dụng vẫn nối tới máy cũ.**
 
+### Diễn tập
+
+1. Cho k6 đặt ghế liên tục, ghi lại id của mọi đơn đã nhận 201.
+2. Dừng hẳn máy chính (`docker kill`), bấm giờ.
+3. Trên bản sao chạy `SELECT pg_promote();`, trỏ ứng dụng sang đó. Dừng giờ khi có đơn mới thành công: đó là thời gian ngừng ghi.
+4. So danh sách ở bước 1 với database mới. Đơn khách đã nhận 201 mà không còn là dữ liệu bị mất do sao chép bất đồng bộ.
+5. **Đừng bật lại máy cũ** cho ứng dụng dùng. Nó vẫn tưởng mình là máy chính, phải dựng lại thành bản sao.
+
 ## Replication không phải backup
 
 `DELETE` nhầm trên máy chính cũng được sao chép ngay sang mọi bản sao. Vẫn cần backup, xem [disaster recovery](../../giai-doan-3/ly-thuyet/05-disaster-recovery.md).

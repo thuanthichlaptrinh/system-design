@@ -10,9 +10,10 @@ Tự trả lời trước rồi mới xem.
 
 ## 02. Giữ ghế và thanh toán
 
-1. Cả hai đều đổi trạng thái với điều kiện đang là `PENDING`. Database chỉ cho một bên thành công, bên kia nhận 0 dòng. Nếu bên thua là thanh toán thì chuyển sang hoàn tiền.
+1. Cả hai đều đổi trạng thái với điều kiện đang là `PENDING`. Database chỉ cho một bên thành công, bên kia nhận 0 dòng. Nếu bên thua là thanh toán thì lần trả đó chuyển sang `REFUND_PENDING`.
 2. Server coi mỗi lần gửi là một yêu cầu mới, nên trừ tiền nhiều lần. Mã phải gắn với một lần bấm, giữ nguyên khi gửi lại.
 3. Cổng có thể đã trừ tiền, chỉ là câu trả lời không về kịp. Phải hỏi lại hoặc gửi lại với đúng idempotency key.
+4. Hai lần bấm là hai mã khác nhau, nên với server đó là hai yêu cầu khác nhau. Unique index `uq_payments_active` chặn lần trả thứ hai trước khi gọi cổng. Nếu vẫn có hai khoản bị trừ, khoản không gắn được với đơn phải được hoàn.
 
 ## 03. Circuit breaker
 

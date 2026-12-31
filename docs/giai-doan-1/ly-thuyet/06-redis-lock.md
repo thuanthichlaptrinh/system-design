@@ -45,6 +45,28 @@ Tăng hạn hay tự gia hạn chỉ làm lỗi này hiếm hơn. Ngoài ra, n�
 - Khoá nhiều ghế thì theo thứ tự `id` tăng dần.
 - Không lấy được khoá thì trả 409 ngay, đừng chờ lâu.
 
+## Đặt khoá ở đâu trong code
+
+Không viết Redis lock thành một `SeatReservationStrategy`. Strategy chạy **bên trong** transaction của `BookingService.book()`, nên khoá bị trả trước khi commit.
+
+Tạo một class riêng ở tầng service, bọc bên ngoài:
+
+```java
+@Service
+class LockedBookingService {
+    public Booking book(long userId, long eventId, List<Long> seatIds) {
+        // lấy khoá
+        try {
+            return bookingService.book(userId, eventId, seatIds);   // mở transaction, commit
+        } finally {
+            // trả khoá
+        }
+    }
+}
+```
+
+Class này **không** có `@Transactional`. Đây cũng là cách làm với vòng lặp chạy lại của `SERIALIZABLE` ở [Bài 1](../../giai-doan-0/bai-thuc-hanh.md#bước-2-sửa-bằng-từng-cách).
+
 ## Có nên dùng không
 
 | Mục đích | Redis lock hợp không |

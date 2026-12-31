@@ -54,7 +54,7 @@ Cảnh báo theo CPU gây nhiều báo động giả. Thay vào đó, hỏi: v�
 
 Mỗi cảnh báo phải có việc để làm. Cảnh báo mà ai cũng bỏ qua thì nên xoá.
 
-Hệ thống ít request thì tỉ lệ dễ nhảy lung tung: 10 request, hỏng 1 là 10%. Dự án của bạn sẽ gặp đúng chuyện này, nên hãy tạo tải đều bằng k6.
+Hệ thống ít request thì tỉ lệ dễ nhảy lung tung: 10 request, hỏng 1 là 10%. Dự án của bạn sẽ gặp đúng chuyện này, nên hãy tạo tải đều bằng k6, và tính budget trên một đợt chạy vài giờ thay vì 30 ngày. Cửa sổ đo của cảnh báo cũng rút ngắn theo cùng tỉ lệ.
 
 ## Sau sự cố
 

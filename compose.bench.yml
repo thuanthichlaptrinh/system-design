@@ -1,0 +1,11 @@
+# Dùng khi đo tải: chạy jar trong image runtime thay cho `mvn spring-boot:run`.
+# Bản dev bật -XX:TieredStopAtLevel=1 nên JVM không tối ưu hết mức, số đo bị lệch.
+# Chạy bằng `make up-bench`, xong thì `make up` để về bản dev.
+services:
+  ticketing-app:
+    image: ticketing:local
+    build:
+      target: runtime
+    # Cộng với 2 CPU của PostgreSQL là 4. Docker có ít CPU hơn thì giảm cả hai
+    cpus: "2"
+    volumes: !reset []

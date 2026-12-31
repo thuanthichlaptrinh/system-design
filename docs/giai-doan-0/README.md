@@ -34,10 +34,10 @@ Chậm hơn lịch thì cứ làm tiếp theo thứ tự, đừng bỏ bước 5
 
 ## Dữ liệu seed
 
-Viết `load-test/seed.sql`: xoá dữ liệu cũ, tạo 100 user, 1 sự kiện `PUBLISHED` diễn ra trong tương lai và vài chục ghế. Chạy lại file này trước mỗi lần đo:
+Viết `load-test/seed.sql`: xoá dữ liệu cũ, tạo 100 user, 1 sự kiện `PUBLISHED` diễn ra trong tương lai và `:seats` ghế (`generate_series(1, :seats)`). Chạy lại file này trước mỗi lần đo:
 
 ```bash
-docker compose exec -T ticketing-postgres psql -U ticketing -d ticketing < load-test/seed.sql
+docker compose exec -T ticketing-postgres psql -v seats=50 -U ticketing -d ticketing < load-test/seed.sql
 ```
 
 Trước bước 7 chưa có đăng nhập, nên `password_hash` để một chuỗi bất kỳ. Dùng `TRUNCATE ... RESTART IDENTITY CASCADE` để id luôn bắt đầu từ 1.
@@ -66,6 +66,8 @@ Từ bước 4 đến bước 6, client gửi id người dùng qua header `X-Us
 - Ứng dụng chạy ở cổng 8081, PostgreSQL ở cổng 5433.
 - Ở bước 3, **chưa tạo** unique index và ba index truy vấn. Chúng dành cho Bài 1 và 3.
 - Khi viết cấu hình bảo mật ở bước 7, nhớ cho phép `/actuator/health`.
+- Đo tải thì chạy `make up-bench`, không đo trên bản dev. `spring-boot:run` tắt bớt tối ưu của JVM để khởi động nhanh, nên số đo bị lệch. Sửa code thì chạy lại `make up-bench`; đo xong chạy `make up` để về bản dev.
+- Cài k6 thẳng trên máy, không chạy trong Docker, để nó không tranh CPU với ứng dụng và PostgreSQL.
 - Sau bước 7, script k6 phải đăng nhập trước để lấy JWT.
 - SOLID và design pattern: viết cho chạy đúng, có test, rồi mới refactor.
 - Java cơ bản (OOP, collections, exception) không nằm trong bộ lý thuyết này.

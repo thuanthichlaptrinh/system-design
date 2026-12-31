@@ -27,7 +27,7 @@ Quay lui code thì dễ, quay lui dữ liệu thì khó. Vì vậy schema luôn 
 
 Dài dòng, nhưng bước nào cũng dừng và quay lui được.
 
-## Ví dụ của dự án: thêm trạng thái `HELD`
+## Ví dụ của dự án: thêm trạng thái giữ ghế
 
 `seats.status` có ràng buộc chỉ cho `AVAILABLE` và `SOLD`. Thứ tự đúng:
 
@@ -47,6 +47,18 @@ ALTER TABLE seats VALIDATE CONSTRAINT seats_status_check;
 ```
 
 `NOT VALID` bỏ qua việc kiểm tra các dòng đã có, nên câu đầu chỉ khoá bảng trong chốc lát. `VALIDATE` quét cả bảng nhưng vẫn cho đọc ghi. Đặt hai câu ở hai file migration riêng, vì chung một transaction thì khoá mạnh của câu đầu bị giữ đến hết.
+
+Bảng `bookings` cũng phải đổi theo đúng ba bước đó, vì đơn giờ có thêm `PENDING`, `EXPIRED` và hạn giữ:
+
+```sql
+ALTER TABLE bookings
+    ADD COLUMN expires_at TIMESTAMPTZ,
+    DROP CONSTRAINT bookings_status_check,
+    ADD CONSTRAINT bookings_status_check
+        CHECK (status IN ('PENDING', 'CONFIRMED', 'EXPIRED', 'CANCELLED')) NOT VALID;
+```
+
+`expires_at` phải cho phép null, vì đơn cũ và instance cũ không có giá trị này. Code mới luôn ghi rõ `status`, đừng dựa vào `DEFAULT 'CONFIRMED'` của cột.
 
 ## Khoá khi đổi schema
 

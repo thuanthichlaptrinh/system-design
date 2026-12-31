@@ -2,7 +2,7 @@
 
 ## Object storage
 
-Nơi lưu file: ảnh, video, bản sao lưu. Ví dụ Amazon S3, hoặc MinIO chạy trên máy cá nhân. Mỗi file là một object, có key và truy cập qua HTTP.
+Nơi lưu file: ảnh, video, bản sao lưu. Ví dụ Amazon S3, hoặc SeaweedFS, Garage chạy trên máy cá nhân. Nhiều bài hướng dẫn cũ dùng MinIO, nhưng bản cộng đồng đã ngừng bảo trì từ 2026. Mỗi file là một object, có key và truy cập qua HTTP.
 
 | Lưu poster ở đâu | Vấn đề |
 |---|---|

@@ -47,13 +47,13 @@ Giữa các bước, người khác thấy trạng thái dở dang. Cách sống
 Phải hoàn tiền cho hàng nghìn đơn. Không làm trong một request:
 
 1. Đổi sự kiện sang `CANCELLED`, ghi event vào outbox.
-2. Consumer tạo yêu cầu hoàn tiền cho từng đơn, theo lô.
-3. Mỗi yêu cầu có trạng thái riêng và idempotency key riêng.
+2. Consumer xử lý từng đơn, theo lô. Đơn `CONFIRMED` thì huỷ và chuyển lần trả sang `REFUND_PENDING`. Đơn `PENDING` thì chỉ huỷ.
+3. [Job hoàn tiền](../../giai-doan-2/ly-thuyet/02-giu-ghe-va-thanh-toan.md#hoàn-tiền) ở giai đoạn 2 lo phần còn lại. Đơn `PENDING` mà tiền về sau đó cũng được hoàn theo quy tắc cũ.
 4. Đối soát: tổng tiền đã thu phải bằng tổng đã hoàn cộng tổng còn giữ.
 
-## CDC
+## CDC (đọc thêm)
 
-Change Data Capture đọc nhật ký ghi của database (WAL) và biến mỗi thay đổi thành event. Công cụ phổ biến là Debezium.
+Change Data Capture đọc nhật ký ghi của database (WAL) và biến mỗi thay đổi thành event. Công cụ phổ biến là Debezium. Nó thường đi với Kafka, nhưng Debezium Server gửi thẳng sang RabbitMQ được, nên không cần đổi broker chỉ để thử CDC.
 
 | Dùng để | Ví dụ |
 |---|---|
