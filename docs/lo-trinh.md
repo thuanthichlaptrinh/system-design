@@ -65,7 +65,7 @@ Dự án là trục chính. Mỗi kiến thức được xếp vào giai đoạn
 
 **Bài thiết kế:** URL shortener, Pastebin, rate limiter.
 
-**Đọc:** `system-design-primer`, System Design Interview tập 1.
+**Đọc:** [bài lý thuyết và các bước làm](giai-doan-1/README.md), `system-design-primer`, System Design Interview tập 1.
 
 ## Giai đoạn 2: Middle (5–6 tháng)
 
@@ -102,7 +102,7 @@ Dự án là trục chính. Mỗi kiến thức được xếp vào giai đoạn
 
 **Bài thiết kế:** news feed, chat, notification, xử lý file.
 
-**Đọc:** Designing Data-Intensive Applications, chỉ các chương về replication, partitioning, transaction và consistency. System Design Interview tập 2, đọc bài liên quan đến bài thiết kế đang làm.
+**Đọc:** [bài lý thuyết và các bước làm](giai-doan-2/README.md), Designing Data-Intensive Applications, chỉ các chương về replication, partitioning, transaction và consistency. System Design Interview tập 2, đọc bài liên quan đến bài thiết kế đang làm.
 
 ## Giai đoạn 3: Senior (4–5 tháng)
 
@@ -137,7 +137,7 @@ Phần này rộng, làm xong mục bắt buộc rồi mới sang mục đọc t
 
 **Bài thiết kế:** thanh toán, ride-hailing, YouTube, distributed key-value store.
 
-**Đọc:** Site Reliability Engineering (Google), các chương về SLO, giám sát và xử lý sự cố.
+**Đọc:** [bài lý thuyết và các bước làm](giai-doan-3/README.md), Site Reliability Engineering (Google), các chương về SLO, giám sát và xử lý sự cố.
 
 ## Khung làm một bài thiết kế
 

@@ -33,7 +33,8 @@ system-design/
     ├── kien-truc.md         # cách tổ chức code
     ├── giai-doan-0/         # hướng dẫn, lý thuyết, yêu cầu, database, bài thực hành
     ├── thiet-ke/            # bài thiết kế trên giấy (tạo từ giai đoạn 1)
+    ├── giai-doan-1/, 2/, 3/ # hướng dẫn và lý thuyết các giai đoạn sau
     └── adr/                 # ghi lại quyết định
 ```
 
-Tài liệu của giai đoạn 1–3 viết khi đến giai đoạn đó.
+Lý thuyết của cả 4 giai đoạn đã có sẵn. Chỉ đọc giai đoạn đang làm, vì bài sau dựa trên kết quả thực hành của bài trước.
