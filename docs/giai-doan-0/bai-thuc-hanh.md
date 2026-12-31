@@ -23,6 +23,8 @@ GROUP BY seat_id
 HAVING count(*) > 1;
 ```
 
+Sau đó viết [test đồng thời](ly-thuyet/10-test-dong-thoi.md) cho đúng tình huống này. Test phải đỏ với code ngây thơ, và phải xanh với từng cách sửa ở bước 2.
+
 **Câu hỏi:** đã có `@Transactional`, sao vẫn bán trùng?
 
 ### Bước 2: sửa bằng từng cách

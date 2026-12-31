@@ -23,7 +23,7 @@ Một monolith cho phép xem sự kiện và đặt ghế, **không bao giờ b�
 7. Chỉ huỷ được đơn của mình, trước giờ sự kiện bắt đầu. Huỷ xong ghế được bán lại.
 8. Chỉ huỷ được đơn đang `CONFIRMED`. Việc kiểm tra và đổi trạng thái phải nguyên tử: huỷ lặp lại hoặc hai lệnh huỷ đồng thời không được nhả ghế lần thứ hai.
 9. Sự kiện chuyển sang `CANCELLED` thì các đơn đã đặt được giữ nguyên. Hoàn tiền làm ở giai đoạn Senior.
-10. Đăng ký luôn tạo tài khoản `USER`. Tài khoản `ADMIN` được seed bằng Flyway, chỉ dùng cho môi trường phát triển.
+10. Đăng ký luôn tạo tài khoản `USER`. Tài khoản `ADMIN` được seed bằng Flyway từ `db/dev`, chỉ chạy ở môi trường phát triển ([cách làm](README.md#tài-khoản-admin)).
 11. Trạng thái sự kiện chỉ chuyển `DRAFT → PUBLISHED`, `DRAFT → CANCELLED` hoặc `PUBLISHED → CANCELLED`.
 12. Sau khi lệnh huỷ sự kiện hoàn tất, không đơn mới nào của sự kiện đó được tạo, kể cả request đang xử lý dở.
 13. `size` khi phân trang tối đa là 100.
@@ -90,7 +90,7 @@ Theo [kiến trúc code](../kien-truc.md): phân tầng `web`, `service`, `repos
 
 - [ ] Các API trên chạy được với PostgreSQL qua Docker Compose
 - [ ] Schema được quản lý bằng Flyway
-- [ ] Có test cho các quy tắc đặt và huỷ ghế, gồm cả các trường hợp đồng thời ở trên
+- [ ] Có test cho các quy tắc đặt và huỷ ghế, gồm cả các trường hợp đồng thời ở trên ([cách viết](ly-thuyet/10-test-dong-thoi.md))
 - [ ] CI chạy `make test` mỗi lần push
 - [ ] Không còn header `X-User-Id` tạm trong code
 - [ ] Làm xong [bài thực hành](bai-thuc-hanh.md), có số đo nền của API đọc để so sánh ở giai đoạn 1

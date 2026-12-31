@@ -12,10 +12,12 @@ services:
     container_name: ticketing-app
     restart: unless-stopped
     # Giới hạn CPU để máy vẫn dùng được khi build hoặc chạy test
-    cpus: "3"
+    # Máy có ít hơn 3 CPU (ví dụ máy chạy CI) thì đặt APP_CPUS nhỏ lại, nếu không Docker từ chối chạy
+    cpus: "${APP_CPUS:-3}"
     ports:
       - "8081:8081" # carima đang dùng 8080
     environment:
+      SPRING_PROFILES_ACTIVE: dev
       DB_URL: jdbc:postgresql://ticketing-postgres:5432/ticketing
       TEST_DB_URL: jdbc:postgresql://ticketing-postgres:5432/ticketing_test
       DB_USERNAME: ticketing

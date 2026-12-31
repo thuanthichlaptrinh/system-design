@@ -1,0 +1,5 @@
+# Chỉ dùng trên máy cá nhân. compose.yml bật profile này.
+spring:
+  flyway:
+    # db/dev chứa dữ liệu chỉ dành cho phát triển, ví dụ tài khoản ADMIN
+    locations: classpath:db/migration,classpath:db/dev

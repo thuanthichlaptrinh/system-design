@@ -60,3 +60,9 @@ Tự trả lời ra giấy trước rồi mới xem. Các câu hỏi trong [bài
 2. Token vẫn dùng được đến khi hết hạn, vì server chỉ kiểm tra chữ ký và hạn. Giảm rủi ro bằng hạn ngắn, hoặc kiểm tra trạng thái tài khoản ở thao tác quan trọng.
 3. Bỏ qua, và tự tính từ giá trong database. DTO không nên có trường đó.
 4. Trình duyệt không tự gắn header `Authorization`, nên trang web khác không lợi dụng được. Nếu để token trong cookie thì phải bật lại chống CSRF.
+
+## 10. Test đồng thời
+
+1. Dữ liệu chuẩn bị chưa commit nên các thread khác không thấy ghế, mọi lần đặt đều lỗi "không tìm thấy". `TRUNCATE` trong transaction đó còn giữ khoá bảng, nên các thread có thể đứng chờ mãi.
+2. Tạo thread tốn thời gian. Thread đầu có thể làm xong trước khi thread cuối bắt đầu, nên không có tranh chấp để lộ lỗi.
+3. Chỉ kết luận được là test chưa tạo ra tranh chấp, không phải code đúng. Thêm `Thread.sleep` giữa lúc đọc và ghi rồi chạy lại.
